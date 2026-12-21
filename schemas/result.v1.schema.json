@@ -1,0 +1,344 @@
+{
+  "$defs": {
+    "Artifact": {
+      "properties": {
+        "kind": {
+          "description": "output_mcap, log, junit, or a downstream kind",
+          "title": "Kind",
+          "type": "string"
+        },
+        "uri": {
+          "title": "Uri",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "viewer_refs": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "where each viewer holds this file, for example foxglove: <recording key>",
+          "title": "Viewer Refs",
+          "type": "object"
+        }
+      },
+      "required": [
+        "kind",
+        "uri",
+        "sha256"
+      ],
+      "title": "Artifact",
+      "type": "object"
+    },
+    "CheckResult": {
+      "properties": {
+        "check_id": {
+          "minLength": 1,
+          "title": "Check Id",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/Status"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Message"
+        },
+        "findings": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "title": "Findings",
+          "type": "array"
+        },
+        "metrics": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "default": {},
+          "title": "Metrics",
+          "type": "object"
+        }
+      },
+      "required": [
+        "check_id",
+        "status"
+      ],
+      "title": "CheckResult",
+      "type": "object"
+    },
+    "Finding": {
+      "description": "One moment worth looking at. This is what a Foxglove link points to.",
+      "properties": {
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "at_ns": {
+          "pattern": "^(0|[1-9][0-9]{0,19})$",
+          "title": "At Ns",
+          "type": "string"
+        },
+        "end_ns": {
+          "anyOf": [
+            {
+              "pattern": "^(0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End Ns"
+        },
+        "topic": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Topic"
+        },
+        "observed": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observed"
+        },
+        "limit": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Limit"
+        }
+      },
+      "required": [
+        "message",
+        "at_ns"
+      ],
+      "title": "Finding",
+      "type": "object"
+    },
+    "Link": {
+      "properties": {
+        "provider": {
+          "description": "viewer plugin that made the link, for example foxglove",
+          "title": "Provider",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        },
+        "check_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Check Id"
+        },
+        "at_ns": {
+          "anyOf": [
+            {
+              "pattern": "^(0|[1-9][0-9]{0,19})$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "At Ns"
+        }
+      },
+      "required": [
+        "provider",
+        "label",
+        "url"
+      ],
+      "title": "Link",
+      "type": "object"
+    },
+    "Status": {
+      "enum": [
+        "passed",
+        "failed",
+        "error"
+      ],
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "const": "result/v1",
+      "default": "result/v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "job_id": {
+      "title": "Job Id",
+      "type": "string"
+    },
+    "attempt": {
+      "minimum": 1,
+      "title": "Attempt",
+      "type": "integer"
+    },
+    "test_id": {
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+      "title": "Test Id",
+      "type": "string"
+    },
+    "work_sha256": {
+      "description": "hash of the canonical JSON of the job's work",
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Work Sha256",
+      "type": "string"
+    },
+    "origin": {
+      "description": "junit results carry no timestamps",
+      "enum": [
+        "core",
+        "junit"
+      ],
+      "title": "Origin",
+      "type": "string"
+    },
+    "producer": {
+      "description": "tool and version, for example refault/0.1.0",
+      "title": "Producer",
+      "type": "string"
+    },
+    "image_digest": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Image Digest"
+    },
+    "revision": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Revision"
+    },
+    "started_ns": {
+      "pattern": "^(0|[1-9][0-9]{0,19})$",
+      "title": "Started Ns",
+      "type": "string"
+    },
+    "finished_ns": {
+      "pattern": "^(0|[1-9][0-9]{0,19})$",
+      "title": "Finished Ns",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/Status"
+    },
+    "error": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Error"
+    },
+    "checks": {
+      "items": {
+        "$ref": "#/$defs/CheckResult"
+      },
+      "title": "Checks",
+      "type": "array"
+    },
+    "artifacts": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Artifact"
+      },
+      "title": "Artifacts",
+      "type": "array"
+    },
+    "links": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Link"
+      },
+      "title": "Links",
+      "type": "array"
+    }
+  },
+  "required": [
+    "run_id",
+    "job_id",
+    "attempt",
+    "test_id",
+    "work_sha256",
+    "origin",
+    "producer",
+    "started_ns",
+    "finished_ns",
+    "status",
+    "checks"
+  ],
+  "title": "JobResult",
+  "type": "object"
+}
